@@ -1,0 +1,1191 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Flow Drip Guide | COFFEE SCALE "Flow"</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:       #0d0d0d;
+      --bg2:      #141414;
+      --bg3:      #1c1c1c;
+      --gold:     #c8a86b;
+      --gold-lt:  #e0cc99;
+      --text:     #c8c8c8;
+      --dim:      #666;
+      --border:   #2a2a2a;
+      --ice:      rgba(100,180,255,0.15);
+      --ice-bdr:  rgba(100,180,255,0.4);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Noto Sans JP', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.7;
+    }
+
+    /* ── Header ── */
+    header {
+      text-align: center;
+      padding: 36px 20px 0;
+    }
+    .logo-wrap {
+      margin-bottom: 10px;
+    }
+    .logo-img {
+      width: auto;
+      height: auto;
+      max-height: 110px;
+      object-fit: contain;
+      filter: brightness(0.92);
+      display: block;
+      margin: 0 auto;
+    }
+    .app-title {
+      font-size: 1.9rem;
+      font-weight: 300;
+      letter-spacing: 0.06em;
+      color: #fff;
+    }
+    .app-sub {
+      font-size: 0.82rem;
+      color: var(--dim);
+      margin-top: 6px;
+      letter-spacing: 0.04em;
+    }
+
+    /* ── Progress Bar ── */
+    .progress-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+      margin: 28px auto 0;
+      max-width: 280px;
+      padding: 0 20px;
+      transition: opacity 0.3s;
+    }
+    .p-dot {
+      flex: 1;
+      height: 3px;
+      background: var(--border);
+      border-radius: 2px;
+      transition: background 0.4s, opacity 0.4s;
+    }
+    .p-dot.done   { background: var(--gold); opacity: 0.45; }
+    .p-dot.active { background: var(--gold); }
+    .p-label {
+      font-size: 0.7rem;
+      color: var(--dim);
+      letter-spacing: 0.06em;
+      white-space: nowrap;
+    }
+
+    /* ── Main ── */
+    main {
+      max-width: 580px;
+      margin: 0 auto;
+      padding: 32px 18px 72px;
+    }
+
+    /* ── Steps ── */
+    .step { display: none; }
+    .step.active { display: block; animation: fadeUp 0.28s ease both; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .step-title {
+      font-size: 0.7rem;
+      letter-spacing: 0.14em;
+      color: var(--gold);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .step-heading {
+      font-size: 1.15rem;
+      font-weight: 500;
+      color: #fff;
+      margin-bottom: 6px;
+    }
+    .step-desc {
+      font-size: 0.82rem;
+      color: var(--dim);
+      margin-bottom: 24px;
+    }
+
+    /* ── Origin Cards (2-col grid) ── */
+    .origin-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .o-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px 14px;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      user-select: none;
+    }
+    .o-card:hover  { border-color: var(--gold); background: var(--bg3); }
+    .o-card.sel    { border-color: var(--gold); background: rgba(200,168,107,0.1); }
+    .o-emoji { font-size: 1.6rem; flex-shrink: 0; }
+    .o-name  { font-size: 0.9rem; font-weight: 500; color: #fff; }
+    .o-sub   { font-size: 0.7rem; color: var(--dim); margin-top: 2px; }
+
+    /* ── Roast Cards ── */
+    .roast-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .r-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 22px 10px;
+      cursor: pointer;
+      text-align: center;
+      transition: border-color 0.2s, background 0.2s;
+      user-select: none;
+    }
+    .r-card:hover { border-color: var(--gold); background: var(--bg3); }
+    .r-card.sel   { border-color: var(--gold); background: rgba(200,168,107,0.1); }
+    .r-icon { font-size: 1.8rem; margin-bottom: 8px; }
+    .r-name { font-size: 0.9rem; font-weight: 500; color: #fff; }
+    .r-sub  { font-size: 0.68rem; color: var(--dim); margin-top: 5px; line-height: 1.5; }
+
+    /* ── Hot / Iced Cards ── */
+    .temp-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .t-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 36px 16px;
+      cursor: pointer;
+      text-align: center;
+      transition: border-color 0.2s, background 0.2s;
+      user-select: none;
+    }
+    .t-card:hover { border-color: var(--gold); background: var(--bg3); }
+    .t-card.sel   { border-color: var(--gold); background: rgba(200,168,107,0.1); }
+    .t-icon { font-size: 2.6rem; margin-bottom: 12px; }
+    .t-name { font-size: 1.05rem; font-weight: 500; color: #fff; }
+    .t-sub  { font-size: 0.75rem; color: var(--dim); margin-top: 6px; }
+
+    /* ── Strength Cards ── */
+    .str-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .s-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 22px 10px;
+      cursor: pointer;
+      text-align: center;
+      transition: border-color 0.2s, background 0.2s;
+      user-select: none;
+    }
+    .s-card:hover { border-color: var(--gold); background: var(--bg3); }
+    .s-card.sel   { border-color: var(--gold); background: rgba(200,168,107,0.1); }
+    .s-icon { font-size: 1.8rem; margin-bottom: 8px; }
+    .s-name { font-size: 0.9rem; font-weight: 500; color: #fff; }
+    .s-sub  { font-size: 0.68rem; color: var(--dim); margin-top: 5px; }
+
+    /* ── 推奨カード ── */
+    .rec-card {
+      border: 1.5px solid var(--gold);
+      border-radius: 12px;
+      padding: 16px 18px;
+      background: rgba(200,168,107,0.07);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: background 0.2s;
+      margin-bottom: 6px;
+    }
+    .rec-card:hover { background: rgba(200,168,107,0.14); }
+    .rec-card.sel   { background: rgba(200,168,107,0.18); border-width: 2px; }
+    .rec-badge { font-size: 0.62rem; font-weight: 700; letter-spacing: 0.12em; color: var(--gold); margin-bottom: 7px; }
+    .rec-main { display: flex; align-items: baseline; gap: 10px; margin-bottom: 4px; }
+    .rec-mode-tag {
+      font-size: 0.78rem; font-weight: 700; letter-spacing: 0.1em;
+      background: var(--gold); color: #0d0d0d;
+      border-radius: 4px; padding: 2px 8px;
+    }
+    .rec-gauge-str { font-size: 1.05rem; font-weight: 600; color: var(--gold-lt); }
+    .rec-desc { font-size: 0.7rem; color: var(--dim); }
+    .rec-arrow { font-size: 1.2rem; color: var(--gold); opacity: 0.7; }
+    .str-divider {
+      text-align: center; font-size: 0.68rem; color: var(--dim);
+      letter-spacing: 0.1em; padding: 12px 0 10px; position: relative;
+    }
+    .str-divider::before, .str-divider::after {
+      content: ''; position: absolute; top: 50%;
+      width: 35%; height: 1px; background: var(--border);
+    }
+    .str-divider::before { left: 0; }
+    .str-divider::after  { right: 0; }
+
+    /* ── Buttons ── */
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 30px;
+    }
+    .btn {
+      flex: 1;
+      padding: 14px 10px;
+      border-radius: 7px;
+      border: none;
+      font-family: inherit;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      letter-spacing: 0.04em;
+      font-weight: 500;
+    }
+    .btn-primary {
+      background: var(--gold);
+      color: #0d0d0d;
+      font-weight: 700;
+    }
+    .btn-primary:hover    { background: var(--gold-lt); }
+    .btn-primary:disabled { opacity: 0.35; cursor: not-allowed; }
+    .btn-back {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+      flex: 0 0 80px;
+    }
+    .btn-back:hover { border-color: var(--gold); color: var(--gold); }
+
+    /* ── Result ── */
+    .result-head {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+    .badge {
+      display: inline-block;
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      font-size: 0.65rem;
+      letter-spacing: 0.14em;
+      padding: 4px 14px;
+      border-radius: 20px;
+      margin-bottom: 14px;
+      background: rgba(200,168,107,0.08);
+    }
+    .result-bean-name {
+      font-size: 1.5rem;
+      font-weight: 500;
+      color: #fff;
+      margin-bottom: 8px;
+    }
+    .flavor-wrap { margin: 10px 0 6px; }
+    .flavor-tag {
+      display: inline-block;
+      font-size: 0.7rem;
+      color: var(--dim);
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 3px 10px;
+      margin: 3px;
+    }
+    .result-meta {
+      font-size: 0.8rem;
+      color: var(--dim);
+      margin-top: 4px;
+      letter-spacing: 0.04em;
+    }
+
+    /* Recipe Specs */
+    .specs-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .spec {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
+    }
+    .spec.full { grid-column: 1 / -1; }
+    .spec-label {
+      font-size: 0.65rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--dim);
+      margin-bottom: 5px;
+    }
+    .spec-value {
+      font-size: 1.15rem;
+      font-weight: 500;
+      color: var(--gold);
+    }
+    .spec-note {
+      font-size: 0.72rem;
+      color: var(--dim);
+      margin-top: 3px;
+    }
+
+    /* Mode Badge */
+    .mode-badge {
+      display: inline-block;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--gold);
+      background: rgba(200,168,107,0.12);
+      border: 1px solid rgba(200,168,107,0.4);
+      border-radius: 6px;
+      padding: 2px 14px;
+      letter-spacing: 0.08em;
+    }
+
+    /* ── LCD Gauge (product-style) ── */
+    .lcd-panel {
+      background: #040404;
+      border: 1px solid #252525;
+      border-radius: 8px;
+      padding: 18px 16px;
+      margin-bottom: 12px;
+    }
+    .lcd-panel-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    .lcd-hdr-label {
+      font-size: 0.58rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #3a3a3a;
+    }
+    .lcd-hdr-count {
+      font-size: 0.68rem;
+      color: var(--gold);
+      letter-spacing: 0.08em;
+      opacity: 0.8;
+    }
+    .lcd-steps { display: flex; flex-direction: column; gap: 12px; }
+    .lcd-step {
+      display: grid;
+      grid-template-columns: 26px 1fr 40px 64px;
+      align-items: center;
+      gap: 9px;
+    }
+    .lcd-badge {
+      width: 26px;
+      height: 26px;
+      border: 1px solid var(--gold);
+      border-radius: 3px;
+      color: var(--gold);
+      font-size: 0.7rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    /* 10-segment bar (each = 10%) */
+    .seg-bar {
+      display: flex;
+      gap: 2px;
+      height: 13px;
+    }
+    .seg-unit {
+      flex: 1;
+      border-radius: 1px;
+      background: #111;
+      border: 1px solid #1e1e1e;
+    }
+    .seg-unit.on {
+      background: var(--gold);
+      border-color: #a88040;
+      box-shadow: 0 0 4px rgba(200,168,107,0.35);
+    }
+    .lcd-pct {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--gold);
+      text-align: right;
+      font-family: 'Courier New', monospace;
+      letter-spacing: -0.02em;
+    }
+    .lcd-action {
+      font-size: 0.62rem;
+      color: #484848;
+      text-align: right;
+      line-height: 1.4;
+    }
+    .lcd-water-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 14px;
+      padding-top: 10px;
+      border-top: 1px solid #1a1a1a;
+    }
+    .lcd-water-label { font-size: 0.6rem; color: #3a3a3a; letter-spacing: 0.1em; text-transform: uppercase; }
+    .lcd-water-val   { font-size: 0.82rem; color: var(--gold); font-family: 'Courier New', monospace; }
+
+    /* Tip / Ice note */
+    .tip-box, .ice-box {
+      border-radius: 8px;
+      padding: 14px 16px;
+      font-size: 0.83rem;
+      margin-bottom: 12px;
+      line-height: 1.7;
+    }
+    .tip-box {
+      background: rgba(200,168,107,0.07);
+      border: 1px solid rgba(200,168,107,0.25);
+      color: var(--text);
+    }
+    .tip-box::before { content: "💡 "; }
+    .ice-box {
+      background: var(--ice);
+      border: 1px solid var(--ice-bdr);
+      color: var(--text);
+    }
+    .ice-box::before { content: "🧊 "; }
+
+    /* Brands */
+    .brand-box {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin-bottom: 20px;
+    }
+    .brand-label {
+      font-size: 0.65rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--dim);
+      margin-bottom: 6px;
+    }
+    .brand-text { font-size: 0.8rem; color: var(--text); }
+
+    /* Action buttons */
+    .btn-full {
+      display: block;
+      width: 100%;
+      padding: 14px;
+      border-radius: 7px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s;
+      margin-bottom: 10px;
+      letter-spacing: 0.04em;
+    }
+    .btn-full-gold {
+      background: var(--gold);
+      color: #0d0d0d;
+      border: none;
+    }
+    .btn-full-gold:hover { background: var(--gold-lt); }
+    .btn-full-ghost {
+      background: transparent;
+      color: var(--dim);
+      border: 1px solid var(--border);
+    }
+    .btn-full-ghost:hover { border-color: var(--gold); color: var(--gold); }
+
+    /* Divider */
+    .divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 20px 0;
+    }
+
+    /* Category label in origin grid */
+    .cat-label {
+      grid-column: 1 / -1;
+      font-size: 0.6rem;
+      color: var(--gold);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 10px 2px 4px;
+      border-bottom: 1px solid #1e1e1e;
+      margin-bottom: 2px;
+    }
+    .cat-label:first-child { padding-top: 0; }
+    /* Ratio note card */
+    .ratio-card {
+      background: rgba(200,168,107,0.06);
+      border: 1px solid rgba(200,168,107,0.2);
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+    }
+    .ratio-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 4px 0;
+      font-size: 0.82rem;
+    }
+    .ratio-row + .ratio-row { border-top: 1px solid #1e1e1e; }
+    .ratio-key { color: var(--dim); }
+    .ratio-val { color: var(--gold); font-weight: 500; font-family: 'Courier New', monospace; }
+    .ratio-val.current { color: #fff; font-size: 1rem; }
+
+    @media (max-width: 380px) {
+      .origin-grid { grid-template-columns: 1fr; }
+      .app-title { font-size: 1.6rem; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo-wrap">
+    <img src="https://blisswave.jp/wp-content/uploads/2026/05/flow-logo-hd-1.png"
+         alt="COFFEE SCALE Flow" class="logo-img">
+  </div>
+  <h1 class="app-title">Drip Guide</h1>
+  <p class="app-sub">あなたの豆に合った、完璧な一杯を</p>
+  <div class="progress-wrap" id="progressWrap">
+    <span class="p-label">STEP</span>
+    <div class="p-dot active" id="d0"></div>
+    <div class="p-dot"        id="d1"></div>
+    <div class="p-dot"        id="d2"></div>
+    <div class="p-dot"        id="d3"></div>
+  </div>
+</header>
+
+<main>
+
+  <!-- ────────── STEP 1: Origin ────────── -->
+  <div class="step active" id="step1">
+    <p class="step-title">STEP 1 / 4</p>
+    <h2 class="step-heading">豆の産地・ブランドを選んでください</h2>
+    <p class="step-desc">お手持ちのコーヒー豆の産地またはブランドをタップ</p>
+    <div class="origin-grid" id="originGrid"></div>
+  </div>
+
+  <!-- ────────── STEP 2: Roast ────────── -->
+  <div class="step" id="step2">
+    <p class="step-title">STEP 2 / 4</p>
+    <h2 class="step-heading">焙煎度を選んでください</h2>
+    <p class="step-desc">袋のラベルや購入時の情報をご確認ください</p>
+    <div class="roast-grid">
+      <div class="r-card" onclick="pick('roast','light',this)">
+        <div class="r-icon">🟡</div>
+        <div class="r-name">浅煎り</div>
+        <div class="r-sub">ライト〜シナモン<br>酸味・フルーティー</div>
+      </div>
+      <div class="r-card" onclick="pick('roast','medium',this)">
+        <div class="r-icon">🟠</div>
+        <div class="r-name">中煎り</div>
+        <div class="r-sub">ミディアム〜ハイ<br>バランスよい</div>
+      </div>
+      <div class="r-card" onclick="pick('roast','dark',this)">
+        <div class="r-icon">🟤</div>
+        <div class="r-name">深煎り</div>
+        <div class="r-sub">シティ〜フレンチ<br>苦味・コク深い</div>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-back" onclick="go(1)">← 戻る</button>
+    </div>
+  </div>
+
+  <!-- ────────── STEP 3: Hot / Iced ────────── -->
+  <div class="step" id="step3">
+    <p class="step-title">STEP 3 / 4</p>
+    <h2 class="step-heading">ホット？ それともアイス？</h2>
+    <p class="step-desc">今日の一杯はどちらにしますか</p>
+    <div class="temp-grid">
+      <div class="t-card" onclick="pick('temp','hot',this)">
+        <div class="t-icon">☕</div>
+        <div class="t-name">ホット</div>
+        <div class="t-sub">あたたかいコーヒー</div>
+      </div>
+      <div class="t-card" onclick="pick('temp','iced',this)">
+        <div class="t-icon">🧊</div>
+        <div class="t-name">アイス</div>
+        <div class="t-sub">急冷式アイスコーヒー</div>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-back" onclick="go(2)">← 戻る</button>
+    </div>
+  </div>
+
+  <!-- ────────── STEP 4: Strength ────────── -->
+  <div class="step" id="step4">
+    <p class="step-title">STEP 4 / 4</p>
+    <h2 class="step-heading">濃さの好みを教えてください</h2>
+    <p class="step-desc">普段どんな味わいのコーヒーがお好みですか？</p>
+
+    <!-- 推奨ボタン（豆ごとに動的更新） -->
+    <div class="rec-card" id="recCard" onclick="pickRec()">
+      <div class="rec-left">
+        <div class="rec-badge">⭐ この豆の推奨設定</div>
+        <div class="rec-main">
+          <span class="rec-mode-tag" id="recModeTag">NORMAL</span>
+          <span class="rec-gauge-str" id="recGaugeStr">100% · 1:15</span>
+        </div>
+        <div class="rec-desc" id="recDesc">この豆が最もおいしい抽出比率</div>
+      </div>
+      <div class="rec-arrow">→</div>
+    </div>
+
+    <div class="str-divider">または好みで選ぶ</div>
+
+    <div class="str-grid">
+      <div class="s-card" onclick="pick('strength','light',this)">
+        <div class="s-icon">💧</div>
+        <div class="s-name">薄い</div>
+        <div class="s-sub">スッキリ・軽やか</div>
+      </div>
+      <div class="s-card" onclick="pick('strength','normal',this)">
+        <div class="s-icon">☕</div>
+        <div class="s-name">普通</div>
+        <div class="s-sub">バランスよく</div>
+      </div>
+      <div class="s-card" onclick="pick('strength','strong',this)">
+        <div class="s-icon">💪</div>
+        <div class="s-name">濃い</div>
+        <div class="s-sub">しっかりリッチ</div>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-back" onclick="go(3)">← 戻る</button>
+    </div>
+  </div>
+
+  <!-- ────────── STEP 5: Result ────────── -->
+  <div class="step" id="step5"></div>
+
+</main>
+
+<script>
+/* ══════════════════════════════
+   BEANS（カテゴリー付き17種）
+   cat: カテゴリーグループ名
+   gauge: NORMALモード時のゲージ目標%（100=そのまま, 90=10%少なめ等）
+══════════════════════════════ */
+const BEANS = [
+  // ── すっきり・爽やかな酸味系 ──
+  { id:'ethiopia',   cat:'すっきり・爽やかな酸味系', emoji:'🌍', name:'エチオピア（モカ）',
+    sub:'ベリーやジャスミンのような華やかな香り。迷ったらこれ。',
+    flavor:['ベリー','ジャスミン','華やかな酸味'],
+    brands:'カルディ「モカ・イルガチェフェ」/ UCC「モカ」/ ブルーボトルコーヒー/ スターバックス/ 丸山珈琲/ AGF「モカブレンド」' },
+  { id:'kenya',      cat:'すっきり・爽やかな酸味系', emoji:'🌍', name:'ケニア',
+    sub:'カシスやグレープフルーツのような力強くジューシーな酸味とコク。',
+    flavor:['カシス','グレープフルーツ','ジューシーなコク'],
+    brands:'丸山珈琲/ スターバックス/ KEY COFFEE/ カルディ/ UCC/ タリーズ' },
+  { id:'tanzania',   cat:'すっきり・爽やかな酸味系', emoji:'🌍', name:'タンザニア（キリマンジャロ）',
+    sub:'すっきりとした強い酸味と、上品なキレの良さ。',
+    flavor:['クリアな酸味','上品なキレ','爽快感'],
+    brands:'KEY COFFEE「キリマンジャロ AA」/ UCC/ カルディ/ AGF/ ドトール/ スターバックス' },
+  // ── バランス重視・マイルド系 ──
+  { id:'colombia',   cat:'バランス重視・マイルド系', emoji:'🌎', name:'コロンビア',
+    sub:'豊かなコクと柔らかな酸味。非常にバランスが良い優等生。',
+    flavor:['柔らかな酸味','豊かなコク','バランス良い'],
+    brands:'KEY COFFEE「スプレモ」/ カルディ/ ドトール/ UCC/ スターバックス/ AGF/ タリーズ' },
+  { id:'guatemala',  cat:'バランス重視・マイルド系', emoji:'🌎', name:'グアテマラ',
+    sub:'チョコレートのような甘い香りと、上品な酸味・コク。',
+    flavor:['チョコレート','上品な酸味','甘い香り'],
+    brands:'ブルーボトル/ タリーズ/ UCC/ カルディ/ スターバックス「アンティグア」/ 澤井珈琲' },
+  // ── どっしり・深い苦味系 ──
+  { id:'mandheling', cat:'どっしり・深い苦味系', emoji:'🌏', name:'マンデリン（インドネシア）',
+    sub:'シナモンやハーブのようなエキゾチックな香りと、濃厚なコク。',
+    flavor:['シナモン','ハーブ','濃厚なコク'],
+    brands:'KEY COFFEE/ カルディ/ スターバックス「スマトラ」/ UCC/ 澤井珈琲/ タリーズ' },
+  { id:'toraja',     cat:'どっしり・深い苦味系', emoji:'🌏', name:'トラジャ（インドネシア）',
+    sub:'なめらかな口当たりと、スモーキーで重厚な苦味。',
+    flavor:['スモーキー','重厚な苦味','なめらか'],
+    brands:'KEY COFFEE/ 各専門店/ カルディ取扱あり' },
+  // ── 定番ブレンド ──
+  { id:'house_blend',    cat:'定番ブレンド', emoji:'🏠', name:'ハウスブレンド / マイルドブレンド',
+    sub:'毎日飲んでも飽きない万人向けのバランス。ベースはブラジル・コロンビアが多い。',
+    flavor:['飲みやすい','バランス','毎日飲める'],
+    brands:'スターバックス/ タリーズ/ ドトール/ カルディ/ UCC/ KEY COFFEE 各ハウスブレンド' },
+  { id:'original_blend', cat:'定番ブレンド', emoji:'⭐', name:'オリジナルブレンド / スペシャルブレンド',
+    sub:'コクや苦味を少し強調して飲みごたえを出したもの。',
+    flavor:['コク','苦味','飲みごたえ'],
+    brands:'各コーヒーショップのオリジナルブレンド/ KEY COFFEE「スペシャルブレンド」' },
+  { id:'mocha_blend',    cat:'定番ブレンド', emoji:'☕', name:'モカブレンド',
+    sub:'エチオピア（モカ）30%以上を配合。酸味・香りを残しつつマイルドに仕上げたもの。',
+    flavor:['華やかな香り','マイルドな酸味','フルーティー'],
+    brands:'UCC「モカブレンド」/ AGF/ カルディ/ KEY COFFEE/ ドトール 各モカブレンド' },
+  { id:'kili_blend',     cat:'定番ブレンド', emoji:'🌍', name:'キリマンジャロブレンド',
+    sub:'タンザニア（キリマンジャロ）をメインに配合。すっきりとした爽快な後味。',
+    flavor:['すっきり','爽快','キレのある後味'],
+    brands:'UCC「キリマンジャロブレンド」/ KEY COFFEE/ カルディ/ AGF/ ドトール' },
+  { id:'iced_blend',     cat:'定番ブレンド', emoji:'🧊', name:'アイスコーヒーブレンド',
+    sub:'ガツンとした苦味とキレ。深煎りで冷やしても味がぼやけない配合。',
+    flavor:['強い苦味','キレ','アイス専用'],
+    brands:'UCC「アイスコーヒー用」/ AGF/ カルディ/ コンビニPB各種' },
+  // ── 高級・こだわり豆 ──
+  { id:'geisha',         cat:'高級・こだわり豆', emoji:'✨', name:'ゲイシャ',
+    sub:'圧倒的なフローラル香（ジャスミン）と柑橘系の甘み。今や最高峰とされる品種。',
+    flavor:['ジャスミン','柑橘系の甘み','フローラル'],
+    brands:'丸山珈琲/ サザコーヒー/ ブルーボトル/ スターバックス リザーブ/ 各スペシャルティショップ' },
+  { id:'blue_mountain',  cat:'高級・こだわり豆', emoji:'👑', name:'ブルーマウンテン（ジャマイカ）',
+    sub:'「黄金のバランス」。すべての味の要素が完璧に調和した高級豆。',
+    flavor:['黄金のバランス','まろやか','上品なコク'],
+    brands:'UCC「ブルーマウンテン No.1」/ KEY COFFEE/ AGF「マキシム」/ 澤井珈琲/ スタバ リザーブ' },
+  { id:'kona',           cat:'高級・こだわり豆', emoji:'🌺', name:'コナ（ハワイ）',
+    sub:'すっきりとした酸味と、独特のトロピカルで甘い香り。',
+    flavor:['トロピカル','すっきりした酸味','甘い香り'],
+    brands:'UCC/ KEY COFFEE「コナブレンド」/ カルディ/ スタバ リザーブ/ ライオンコーヒー' },
+  { id:'decaf',          cat:'高級・こだわり豆', emoji:'🌙', name:'ディカフェ（カフェインレス）',
+    sub:'カフェインを90%以上除去。妊婦さんや夜に飲む用として定着。',
+    flavor:['カフェインレス','まろやか','安心して飲める'],
+    brands:'ネスカフェ/ UCC/ KEY COFFEE/ カルディ/ スターバックス 各デカフェ' },
+  // ── ブランド ──
+  { id:'mildkaldi',      cat:'ブランド', emoji:'☕', name:'マイルドカルディ',
+    sub:'カルディの看板ブレンド。まろやかでクセのない味わい。',
+    flavor:['まろやか','クセなし','甘みとコク'],
+    brands:'カルディコーヒーファーム「マイルドカルディ」（店頭・オンライン限定販売）' },
+];
+
+// idealNum: 豆の最適水比率（分母の数値）。この値から動的にモード+ゲージを計算
+const RECIPES = {
+  ethiopia:{   // DB: 1:15, 93-95℃, 40-45秒, 4-5投, 2:30-3:00 推奨焙煎:浅〜中浅
+    recRoast:'浅煎り〜中浅煎り', idealRatio:'1:15', idealNum:15,
+    light:  {temp:'93〜95℃', bloom:'45秒', pours:[20,40,60,80,100], time:'2分30秒〜3分00秒', tip:'5投・高温でフルーティーな酸味と花のような香りを最大限に引き出します。細く丁寧に注ぐのがコツです。'},
+    medium: {temp:'90〜92℃', bloom:'40秒', pours:[20,50,80,100],    time:'2分30秒',           tip:'4投でエチオピアらしい酸味とコクのバランスのとれた一杯に仕上がります。'},
+    dark:   {temp:'87〜89℃', bloom:'30秒', pours:[20,60,100],        time:'2分20秒',           tip:'3投・低めの温度でまろやかな苦味と深みを引き出します。'},
+  },
+  // DB: ケニア 1:15, 91-93℃, 40秒, 4-5投, 2:30-2:45 推奨:中煎り
+  kenya:{   recRoast:'中煎り', idealRatio:'1:15', idealNum:15,
+    light:  {temp:'93〜95℃', bloom:'45秒', pours:[20,40,60,80,100], time:'2分30秒〜3分00秒', tip:'5投・高温でカシスやグレープフルーツのようなジューシーな酸味と香りを最大限に。'},
+    medium: {temp:'91〜93℃', bloom:'40秒', pours:[20,50,80,100],    time:'2分30秒〜2分45秒', tip:'4投でケニアらしいジューシーな酸味と力強いコクのバランスを引き出します。'},
+    dark:   {temp:'87〜89℃', bloom:'30秒', pours:[20,60,100],        time:'2分20秒',           tip:'3投・低温で苦味を抑えながらケニアのコクと甘みを楽しめます。'},
+  },
+  // DB: タンザニア 1:15, 90-92℃, 35秒, 4投, 2:20-2:35 推奨:中煎り
+  tanzania:{ recRoast:'中煎り', idealRatio:'1:15', idealNum:15,
+    light:  {temp:'92〜94℃', bloom:'40秒', pours:[20,50,80,100],    time:'2分30秒〜2分45秒', tip:'4投・高温でキリマンジャロらしい明るい酸味とワイン系の香りをしっかり引き出します。'},
+    medium: {temp:'90〜92℃', bloom:'35秒', pours:[20,50,80,100],    time:'2分20秒〜2分35秒', tip:'4投ですっきりとした酸味とほどよいコクのバランスが楽しめます。'},
+    dark:   {temp:'87〜89℃', bloom:'25秒', pours:[20,60,100],        time:'2分15秒',           tip:'3投・低温でまろやかな苦味とほのかな甘みが際立ちます。'},
+  },
+  // DB: コロンビア 1:15-16, 90℃, 30秒, 4投, 2:15-2:30 推奨:中深煎り
+  colombia:{ recRoast:'中深煎り', idealRatio:'1:15〜16', idealNum:15.5,
+    light:  {temp:'91〜93℃', bloom:'35秒', pours:[20,50,80,100],    time:'2分30秒',           tip:'4投ですっきりした酸味とコロンビアらしい上品な甘みを引き出します。'},
+    medium: {temp:'90℃前後',  bloom:'30秒', pours:[20,50,80,100],    time:'2分15秒〜2分30秒', tip:'4投で誰にでも飲みやすいバランスのよい一杯に。コロンビアのマイルドさが際立ちます。'},
+    dark:   {temp:'87〜89℃', bloom:'25秒', pours:[20,60,100],        time:'2分15秒',           tip:'3投で深みのある苦味とまろやかさを引き立てます。'},
+  },
+  // DB: グアテマラ 1:15, 89-91℃, 30秒, 4投, 2:15-2:30 推奨:中深煎り
+  guatemala:{ recRoast:'中深煎り', idealRatio:'1:15', idealNum:15,
+    light:  {temp:'91〜93℃', bloom:'35秒', pours:[20,50,80,100],    time:'2分30秒',           tip:'4投でグアテマラ特有のチョコレートのような甘い香りと酸味をゆっくり引き出します。'},
+    medium: {temp:'89〜91℃', bloom:'30秒', pours:[20,50,80,100],    time:'2分15秒〜2分30秒', tip:'4投でチョコレート系の甘い香りと上品なコクのバランスが楽しめます。'},
+    dark:   {temp:'87〜89℃', bloom:'25秒', pours:[20,60,100],        time:'2分15秒',           tip:'3投で深いコクとまろやかな苦味を引き出します。'},
+  },
+  // DB: マンデリン 1:13-14 → STRONG 115%, 85-88℃, 30秒, 3投, 2:00-2:15 推奨:深煎り
+  mandheling:{ recRoast:'深煎り（フレンチ）', idealRatio:'1:13〜14', idealNum:13.5,
+    light:  {temp:'90〜92℃', bloom:'35秒', pours:[20,50,80,100], time:'2分30秒',           tip:'アーシーな風味と複雑さをゆっくり引き出します。豆本来の個性を楽しむ一杯に。'},
+    medium: {temp:'87〜89℃', bloom:'30秒', pours:[20,60,100],    time:'2分10秒〜2分20秒', tip:'どっしりとしたフルボディとコクのある飲みごたえに。マンデリンの真価を発揮。'},
+    dark:   {temp:'85〜88℃', bloom:'30秒', pours:[20,60,100],    time:'2分00秒〜2分15秒', tip:'推奨焙煎度の深煎りで。マンデリンの濃厚なコクとスモーキーな余韻を最大限に。'},
+  },
+  // DB: トラジャ 1:13-14 → STRONG 115%, 86-88℃, 30秒, 3投, 2:00-2:15 推奨:深煎り
+  toraja:{ recRoast:'深煎り（フルシティ）', idealRatio:'1:13〜14', idealNum:13.5,
+    light:  {temp:'89〜91℃', bloom:'35秒', pours:[20,50,80,100], time:'2分20秒〜2分30秒', tip:'トラジャのなめらかな口当たりと繊細な甘みをゆっくり引き出します。'},
+    medium: {temp:'87〜89℃', bloom:'30秒', pours:[20,60,100],    time:'2分10秒〜2分20秒', tip:'スモーキーで重厚な苦味とコクのバランスが楽しめます。トラジャらしさ全開。'},
+    dark:   {temp:'86〜88℃', bloom:'30秒', pours:[20,60,100],    time:'2分00秒〜2分15秒', tip:'推奨焙煎度の深煎りで。トラジャの真価を堪能。濃厚でコクのある一杯に。'},
+  },
+  // DB: ハウス/マイルドブレンド 1:15-16, 90℃, 30秒, 4投, 2:15-2:30 推奨:中煎り
+  house_blend:{ recRoast:'中煎り', idealRatio:'1:15〜16', idealNum:15.5,
+    light:  {temp:'91〜92℃', bloom:'35秒', pours:[20,50,80,100], time:'2分20秒〜2分35秒', tip:'4投でハウスブレンドのすっきりした飲みやすさを引き出します。'},
+    medium: {temp:'90℃前後',  bloom:'30秒', pours:[20,50,80,100], time:'2分15秒〜2分30秒', tip:'4投で毎日飲みたい万人向けのバランスのよい一杯に。'},
+    dark:   {temp:'87〜89℃', bloom:'25秒', pours:[20,60,100],    time:'2分10秒',           tip:'3投でコクとまろやかな苦味のバランスよく仕上がります。'},
+  },
+  // DB: オリジナル/スペシャルブレンド 1:14-15, 88-90℃, 30秒, 4投, 2:10-2:25 推奨:中深煎り
+  original_blend:{ recRoast:'中深煎り（フルシティ）', idealRatio:'1:14〜15', idealNum:14.5,
+    light:  {temp:'91〜92℃', bloom:'35秒', pours:[20,50,80,100], time:'2分20秒〜2分30秒', tip:'4投ですっきりした仕上がりに。コクや苦味の強調が少し和らぎます。'},
+    medium: {temp:'88〜90℃', bloom:'30秒', pours:[20,50,80,100], time:'2分10秒〜2分25秒', tip:'4投でコクや苦味を強調した飲みごたえのある一杯に仕上がります。'},
+    dark:   {temp:'86〜88℃', bloom:'25秒', pours:[20,60,100],    time:'2分10秒',           tip:'3投で深みのある苦味とリッチなコクを引き出します。'},
+  },
+  // DB: モカブレンド 1:15, 91-93℃, 35秒, 4投, 2:20-2:35 推奨:中浅〜中煎り
+  mocha_blend:{ recRoast:'中浅煎り〜中煎り', idealRatio:'1:15', idealNum:15,
+    light:  {temp:'93〜95℃', bloom:'40秒', pours:[20,50,80,100], time:'2分30秒〜2分45秒', tip:'4投・高温でモカブレンドのフルーティーな香りと華やかな酸味を最大限に引き出します。'},
+    medium: {temp:'91〜93℃', bloom:'35秒', pours:[20,50,80,100], time:'2分20秒〜2分35秒', tip:'4投で酸味と香りを残しつつマイルドに仕上がります。モカブレンドの真価が楽しめます。'},
+    dark:   {temp:'88〜90℃', bloom:'25秒', pours:[20,60,100],    time:'2分15秒',           tip:'3投でまろやかな苦味とモカの香りが調和した一杯に。'},
+  },
+  // DB: キリマンジャロブレンド 1:15, 90-92℃, 30秒, 4投, 2:15-2:30 推奨:中煎り
+  kili_blend:{ recRoast:'中煎り', idealRatio:'1:15', idealNum:15,
+    light:  {temp:'92〜93℃', bloom:'35秒', pours:[20,50,80,100], time:'2分20秒〜2分35秒', tip:'4投でキリマンジャロブレンドのすっきりした酸味と爽快な後味を引き出します。'},
+    medium: {temp:'90〜92℃', bloom:'30秒', pours:[20,50,80,100], time:'2分15秒〜2分30秒', tip:'4投ですっきりとした爽快な後味が楽しめます。キリマンジャロらしさが際立ちます。'},
+    dark:   {temp:'87〜89℃', bloom:'25秒', pours:[20,60,100],    time:'2分10秒',           tip:'3投でまろやかなコクと爽快感のバランスが楽しめます。'},
+  },
+  // DB: アイスコーヒーブレンド STRONG(1:12), 83-85℃, 40秒, 3投, 2:00-2:15 推奨:極深煎り ※アイス専用
+  iced_blend:{ recRoast:'極深煎り（イタリアン）', idealRatio:'1:9', idealNum:9,
+    light:  {temp:'87〜89℃', bloom:'30秒', pours:[20,60,100],    time:'2分15秒',           tip:'薄めのアイスコーヒー。氷で適度に薄まりすっきりとした飲み口になります。'},
+    medium: {temp:'85〜87℃', bloom:'35秒', pours:[20,60,100],    time:'2分10秒〜2分15秒', tip:'推奨！粉1:水9の黄金比率でアイスコーヒーの苦味とコクが最大限に引き出せます。氷で冷やすと最高です。'},
+    dark:   {temp:'83〜85℃', bloom:'40秒', pours:[20,60,100],    time:'2分00秒〜2分15秒', tip:'さらに濃いめのアイスコーヒー。ガツンとした極深煎りの苦味とキレを最大限に。ミルク割りにも最適。'},
+  },
+  // DB: ゲイシャ 1:15-16, 94-95℃, 45秒, 5投, 2:45-3:15 推奨:極浅〜浅煎り
+  geisha:{ recRoast:'極浅煎り〜浅煎り', idealRatio:'1:15〜16', idealNum:15.5,
+    light:  {temp:'94〜95℃', bloom:'45秒', pours:[20,40,60,80,100], time:'2分45秒〜3分15秒', tip:'推奨！5投・最高温度で圧倒的なジャスミンのフローラル香と柑橘系の甘みを引き出します。細く丁寧に。'},
+    medium: {temp:'90〜92℃', bloom:'40秒', pours:[20,40,60,80,100], time:'2分30秒〜2分50秒', tip:'5投でゲイシャの華やかな香りとバランスのよい味わいを楽しめます。'},
+    dark:   {temp:'87〜89℃', bloom:'30秒', pours:[20,50,80,100],    time:'2分20秒',           tip:'4投でまろやかな苦味とゲイシャらしい甘みのある余韻が楽しめます。'},
+  },
+  // DB: ブルーマウンテン 1:15, 89-91℃, 30秒, 4投, 2:15-2:30 推奨:中煎り
+  blue_mountain:{ recRoast:'中煎り（ハイ）', idealRatio:'1:15', idealNum:15,
+    light:  {temp:'91〜93℃', bloom:'35秒', pours:[20,50,80,100], time:'2分20秒〜2分35秒', tip:'4投でブルーマウンテンの繊細な香りとほどよい酸味をゆっくり引き出します。高級豆なので丁寧に。'},
+    medium: {temp:'89〜91℃', bloom:'30秒', pours:[20,50,80,100], time:'2分15秒〜2分30秒', tip:'4投ですべての味が完璧に調和した「黄金のバランス」を実現。ブルーマウンテンの真価を堪能。'},
+    dark:   {temp:'87〜89℃', bloom:'25秒', pours:[20,60,100],    time:'2分15秒',           tip:'3投でまろやかなコクと深みのある苦味が引き立ちます。'},
+  },
+  // DB: コナ 1:15, 91-92℃, 35秒, 4投, 2:20-2:35 推奨:中煎り
+  kona:{ recRoast:'中煎り（ミディアム）', idealRatio:'1:15', idealNum:15,
+    light:  {temp:'92〜93℃', bloom:'40秒', pours:[20,50,80,100], time:'2分25秒〜2分40秒', tip:'4投でコナコーヒーの繊細なナッツの甘みと軽やかな酸味をやさしく引き出します。希少な豆なので丁寧に。'},
+    medium: {temp:'91〜92℃', bloom:'35秒', pours:[20,50,80,100], time:'2分20秒〜2分35秒', tip:'4投でコナらしいまろやかさとトロピカルな甘い香りのバランスが楽しめます。最もおすすめです。'},
+    dark:   {temp:'88〜90℃', bloom:'25秒', pours:[20,60,100],    time:'2分15秒',           tip:'3投でコナコーヒーの甘みを保ちながら深いコクをまろやかに仕上げます。'},
+  },
+  // DB: ディカフェ 1:14 → gauge=93%, 88-90℃, 40秒, 4投, 2:20-2:35 推奨:中深〜深煎り
+  decaf:{ recRoast:'中深煎り〜深煎り', idealRatio:'1:14', idealNum:14,
+    light:  {temp:'90〜92℃', bloom:'45秒', pours:[20,50,80,100], time:'2分25秒〜2分40秒', tip:'ディカフェの繊細な風味を高めの温度と長い蒸らしで引き出します。夜でも安心の一杯に。'},
+    medium: {temp:'88〜90℃', bloom:'40秒', pours:[20,50,80,100], time:'2分20秒〜2分35秒', tip:'カフェインレスでもしっかりとしたコクと豊かな風味に。デカフェとは思えない満足感。'},
+    dark:   {temp:'86〜88℃', bloom:'35秒', pours:[20,60,100],    time:'2分15秒〜2分25秒', tip:'深煎りのコクとまろやかな苦味を丁寧に引き出します。夜のリラックスタイムに最適。'},
+  },
+  // DB: マイルドカルディ 1:15, 90℃, 30秒, 4投, 2:15-2:30 推奨:中煎り
+  mildkaldi:{ recRoast:'中煎り', idealRatio:'1:15', idealNum:15,
+    light:  {temp:'91〜92℃', bloom:'35秒', pours:[20,50,80,100], time:'2分20秒〜2分30秒', tip:'4投でマイルドカルディのまろやかな甘みとすっきりした酸味を引き出します。'},
+    medium: {temp:'90℃前後',  bloom:'30秒', pours:[20,50,80,100], time:'2分15秒〜2分30秒', tip:'4投で誰にでも飲みやすいカルディ定番のまろやかな味わいに。最もおすすめです。'},
+    dark:   {temp:'87〜89℃', bloom:'25秒', pours:[20,60,100],    time:'2分10秒',           tip:'3投でまろやかさを保ちながら深めのコクとリッチな味わいに仕上がります。'},
+  },
+};
+
+// デバイスモードの湯量比率（本体設定値）
+const RATIOS = {LIGHT:18, NORMAL:15, STRONG:12};
+const MODES = [
+  {name:'LIGHT',  ratio:18},
+  {name:'NORMAL', ratio:15},
+  {name:'STRONG', ratio:12},
+];
+
+// 目標比率（分母）から最適なモード＋ゲージ%を返す
+// 例: target=13 → STRONG(12)が最近傍 → gauge=13/12*100≈110%
+// 同距離の場合は STRONG 優先（1:13.5のマンデリン等は濃い側で表現）
+function findBestMode(target) {
+  let best = MODES[1]; // default NORMAL
+  let bestDiff = Infinity;
+  MODES.forEach(m => {
+    const d = Math.abs(target - m.ratio);
+    // <= にすることで同距離のとき最後に評価されるSTRONG（配列末尾）が勝つ
+    if (d <= bestDiff) { bestDiff = d; best = m; }
+  });
+  // ゲージを10%刻みで計算（100%超もOK: STRONGの110%など）
+  let gauge = Math.round(target / best.ratio * 100 / 10) * 10;
+  gauge = Math.max(70, Math.min(150, gauge));
+  return { mode: best.name, gauge };
+}
+
+// 豆の最適比率・焙煎度・濃さ好み・ホット/アイスからモードとゲージを決定
+// ─ 焙煎度補正: 浅煎り×1.05（抽出しにくいため多め）/ 中煎り×1.0 / 深煎り×0.95（溶けやすいため少なめ）
+// ─ 薄い: ×1.2（20%多め）→ 比率が大きくなる=薄くなる
+// ─ 普通: ×1.0
+// ─ 濃い: ×0.8（20%少なめ）→ 比率が小さくなる=濃くなる
+// ─ アイス: さらに ×0.8（氷による希釈補正）
+function getFinalConfig(origin, strength, isIced, roast) {
+  const idealNum = RECIPES[origin].idealNum || 15;
+  const roastShift   = { light:1.05, medium:1.0, dark:0.95 }[roast] || 1.0;
+  const strengthShift = { light:1.2, normal:1.0, strong:0.8, rec:1.0 }[strength];
+  let target = idealNum * roastShift * strengthShift;
+  if (isIced) target *= 0.8;
+  return findBestMode(target);
+}
+
+// ゲージ目標から実効比率の文字列を返す（例: 1:13.5）
+function getRatioStr(mode, gauge) {
+  const r = (RATIOS[mode] * gauge / 100).toFixed(1).replace(/\.0$/, '');
+  return `1:${r}`;
+}
+
+// pours配列を最終gaugeTargetにスケール（10%刻み、100超も可）
+function scalePours(pours, gaugeTarget) {
+  if (gaugeTarget === 100) return pours;
+  const scale = gaugeTarget / 100;
+  // 各ポイントをスケール（10%刻み）
+  let scaled = pours.map(p => Math.round(p * scale / 10) * 10);
+  scaled[scaled.length - 1] = gaugeTarget; // 最後は必ず目標値
+  // 重複・逆順を除去
+  return scaled.filter((v, i, a) => i === 0 || v > a[i - 1]);
+}
+
+/* ══════════════════════════════
+   STATE
+══════════════════════════════ */
+const S = {origin:null, roast:null, temp:null, strength:null};
+
+/* ══════════════════════════════
+   INIT – カテゴリーヘッダー付きで豆カードを生成
+══════════════════════════════ */
+window.addEventListener('DOMContentLoaded', () => {
+  // ロゴ幅を「Drip Guide」テキストに合わせる
+  const syncLogoWidth = () => {
+    const title = document.querySelector('.app-title');
+    const logo  = document.querySelector('.logo-img');
+    if (title && logo) logo.style.width = title.offsetWidth + 'px';
+  };
+  if (document.fonts) document.fonts.ready.then(syncLogoWidth);
+  else setTimeout(syncLogoWidth, 150);
+
+  const grid = document.getElementById('originGrid');
+  let lastCat = null;
+  BEANS.forEach(b => {
+    // カテゴリーが変わったらラベルを挿入
+    if (b.cat !== lastCat) {
+      const lbl = document.createElement('div');
+      lbl.className = 'cat-label';
+      lbl.textContent = b.cat;
+      grid.appendChild(lbl);
+      lastCat = b.cat;
+    }
+    const el = document.createElement('div');
+    el.className = 'o-card';
+    el.innerHTML = `<div class="o-emoji">${b.emoji}</div><div><div class="o-name">${b.name}</div><div class="o-sub">${b.sub}</div></div>`;
+    el.onclick = () => {
+      document.querySelectorAll('.o-card').forEach(c=>c.classList.remove('sel'));
+      el.classList.add('sel');
+      S.origin = b.id;
+      go(2); // 選択後すぐ次へ
+    };
+    grid.appendChild(el);
+  });
+});
+
+/* ══════════════════════════════
+   SELECTION HELPER
+══════════════════════════════ */
+function pick(key, val, el) {
+  el.closest('[class$="-grid"],.roast-grid,.str-grid,.temp-grid')
+    .querySelectorAll('[class$="-card"],.r-card,.s-card,.t-card')
+    .forEach(c => c.classList.remove('sel'));
+  el.classList.add('sel');
+  S[key] = val;
+  // 選択後すぐ次のステップへ
+  if (key === 'roast')    go(3);
+  else if (key === 'temp')     go(4);
+  else if (key === 'strength') showResult();
+}
+
+/* ══════════════════════════════
+   NAVIGATION
+══════════════════════════════ */
+function go(n) {
+  document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+  document.getElementById('step'+n).classList.add('active');
+  updateProg(n);
+  if (n === 4) updateStrengthStep(); // 推奨カードを豆に合わせて更新
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+/* ══════════════════════════════
+   STEP4 推奨カード更新
+══════════════════════════════ */
+function updateStrengthStep() {
+  if (!S.origin) return;
+  const isIced = S.temp === 'iced';
+  const idealNum = RECIPES[S.origin].idealNum || 15;
+  // 推奨 = 豆のidealNum × 焙煎度補正 × アイス補正（濃さシフトなし）
+  const roastShift = { light:1.05, medium:1.0, dark:0.95 }[S.roast] || 1.0;
+  const target = (isIced ? idealNum * roastShift * 0.8 : idealNum * roastShift);
+  const { mode, gauge } = findBestMode(target);
+  const ratio = getRatioStr(mode, gauge);
+  const bean = BEANS.find(b => b.id === S.origin);
+  const modeDesc = {STRONG:'濃いめ・リッチ', NORMAL:'バランスよい', LIGHT:'さっぱり軽め'}[mode];
+  const gaugeNote = gauge !== 100 ? `（${mode}モードの${gauge}%で止める）` : '';
+
+  document.getElementById('recModeTag').textContent = mode;
+  document.getElementById('recGaugeStr').textContent = `${gauge}% · ${ratio}`;
+  document.getElementById('recDesc').textContent =
+    `${modeDesc} / ${bean ? bean.name : ''}の最適比率${gaugeNote}`;
+  document.getElementById('recCard').classList.remove('sel');
+}
+
+/* 推奨ボタン選択 */
+function pickRec() {
+  document.querySelectorAll('.s-card').forEach(c => c.classList.remove('sel'));
+  document.getElementById('recCard').classList.add('sel');
+  S.strength = 'rec';
+  showResult();
+}
+
+function updateProg(step) {
+  const wrap = document.getElementById('progressWrap');
+  if (step >= 5) { wrap.style.opacity = '0'; return; }
+  wrap.style.opacity = '1';
+  for (let i=0; i<4; i++) {
+    const d = document.getElementById('d'+i);
+    d.className = 'p-dot';
+    if (i < step-1) d.classList.add('done');
+    else if (i === step-1) d.classList.add('active');
+  }
+}
+
+/* ══════════════════════════════
+   HELPERS
+══════════════════════════════ */
+// 10セグメントバー（製品LCDスタイル）100%超もall-on表示
+function segBar(pct) {
+  const filled = Math.min(10, Math.round(pct / 10));
+  let h = '<div class="seg-bar">';
+  for (let i=0; i<10; i++) h += `<div class="seg-unit${i<filled?' on':''}"></div>`;
+  if (pct > 100) h += '<span style="font-size:0.55rem;color:var(--gold-lt);margin-left:3px;font-weight:700">▶</span>';
+  return h + '</div>';
+}
+
+/* ══════════════════════════════
+   RESULT
+══════════════════════════════ */
+function showResult() {
+  const bean   = BEANS.find(b => b.id === S.origin);
+  const rec    = RECIPES[S.origin][S.roast];
+  const isIced = S.temp === 'iced';
+
+  // 豆のidealNum・焙煎度・濃さ好み・アイス補正込みでモード+ゲージを計算
+  const { mode: finalMode, gauge: finalGauge } = getFinalConfig(S.origin, S.strength, isIced, S.roast);
+
+  // ゲージ調整済みのpours配列（100%超もOK）
+  const adjPours = scalePours(rec.pours, finalGauge);
+
+  const roastLbl    = {light:'浅煎り', medium:'中煎り', dark:'深煎り'}[S.roast];
+  const strengthLbl = {light:'薄い', normal:'普通', strong:'濃い', rec:'推奨'}[S.strength];
+  const tempLbl     = isIced ? 'アイス' : 'ホット';
+
+  // 実効比率文字列（例: 1:13.5）
+  const ratioStr = getRatioStr(finalMode, finalGauge);
+
+  // ゲージが100以外の場合のみ注記を表示（比率と同サイズの白文字）
+  const gaugeNote = (finalGauge !== 100)
+    ? `<div style="margin-top:6px;font-size:1.2rem;font-weight:700;color:#fff;font-family:'Courier New',monospace;letter-spacing:0.02em">${finalMode}モードの ${finalGauge}% でゲージを止める</div>`
+    : '';
+
+  // LCDゲージ
+  const pourSteps = adjPours.map((pct, i) => {
+    const prev = i===0 ? 0 : adjPours[i-1];
+    const diff = pct - prev;
+    const action = i===0 ? `蒸らし<br>${rec.bloom}` : `+${diff}%`;
+    return `
+      <div class="lcd-step">
+        <div class="lcd-badge">${i+1}</div>
+        ${segBar(pct)}
+        <div class="lcd-pct">${pct}%</div>
+        <div class="lcd-action">${action}</div>
+      </div>`;
+  }).join('');
+
+  const tags = bean.flavor.map(f=>`<span class="flavor-tag">${f}</span>`).join('');
+
+  const iceHTML = isIced ? `
+    <div class="ice-box">
+      グラスに氷200gを先に入れておき、その上から抽出したコーヒーを注いでください。
+      氷による希釈を見越してSTRONG寄りの比率で抽出します。
+      豆の量を18gに増やすとさらに本格的な味わいになります。
+    </div>` : '';
+
+  const tempNote = isIced
+    ? `<div class="spec-note">※ アイスの場合も同温度でOK。氷で適度に冷えます。</div>` : '';
+
+  const html = `
+    <div class="result-head">
+      <div class="badge">YOUR RECIPE</div>
+      <div class="result-bean-name">${bean.emoji} ${bean.name}</div>
+      <div class="flavor-wrap">${tags}</div>
+      <div class="result-meta">${roastLbl} ／ ${tempLbl} ／ ${strengthLbl}</div>
+      <div style="font-size:0.72rem;color:var(--dim);margin-top:4px">推奨焙煎度: ${RECIPES[S.origin].recRoast || '—'}</div>
+    </div>
+
+    <div class="specs-grid">
+      <div class="spec full">
+        <div class="spec-label">推奨モード ／ 湯量比率</div>
+        <div style="display:flex;align-items:center;gap:10px;margin:6px 0 2px">
+          <span class="mode-badge">${finalMode}</span>
+          <span style="font-size:1.2rem;font-weight:700;color:#fff;font-family:'Courier New',monospace">${ratioStr}</span>
+        </div>
+        ${gaugeNote}
+        <div class="spec-note" style="margin-top:6px">この豆の最適比率: ${RECIPES[S.origin].idealRatio || ratioStr}</div>
+      </div>
+      <div class="spec">
+        <div class="spec-label">お湯の温度</div>
+        <div class="spec-value">${rec.temp}</div>
+        ${tempNote}
+      </div>
+      <div class="spec">
+        <div class="spec-label">蒸らし時間</div>
+        <div class="spec-value">${rec.bloom}</div>
+      </div>
+      <div class="spec">
+        <div class="spec-label">総抽出時間</div>
+        <div class="spec-value">${rec.time}</div>
+      </div>
+    </div>
+
+
+
+    <div class="lcd-panel">
+      <div class="lcd-panel-hdr">
+        <span class="lcd-hdr-label">湯量ゲージ目標</span>
+        <span class="lcd-hdr-count">${adjPours.length}投${finalGauge!==100?' / 上限'+finalGauge+'%':''}</span>
+      </div>
+      <div class="lcd-steps">${pourSteps}</div>
+    </div>
+
+    ${iceHTML}
+    <div class="tip-box">${rec.tip}</div>
+
+    <div class="brand-box">
+      <div class="brand-label">このレシピに合うブランド例</div>
+      <div class="brand-text">${bean.brands}</div>
+    </div>
+
+    <hr class="divider">
+
+    <button class="btn-full btn-full-gold" onclick="go(4)">← 濃さだけ変えて試す</button>
+    <button class="btn-full btn-full-ghost" onclick="restart()">最初からやり直す</button>
+  `;
+
+  document.getElementById('step5').innerHTML = html;
+  go(5);
+}
+
+
+/* ══════════════════════════════
+   RESTART
+══════════════════════════════ */
+function restart() {
+  S.origin = S.roast = S.temp = S.strength = null;
+  document.querySelectorAll('.o-card,.r-card,.t-card,.s-card').forEach(c=>c.classList.remove('sel'));
+  const rc = document.getElementById('recCard');
+  if (rc) rc.classList.remove('sel');
+  go(1);
+}
+</script>
+
+</body>
+</html>
